@@ -1,0 +1,155 @@
+{
+  "kind": "repository-council",
+  "repository": "Jonathan-Harris1975/IRS",
+  "default_branch": "main",
+  "exact_evaluated_sha": "c1ab6dfe944803b982597f1f3ae6493aa9e367ce",
+  "target_sha": "c1ab6dfe944803b982597f1f3ae6493aa9e367ce",
+  "default_branch_sha": "c1ab6dfe944803b982597f1f3ae6493aa9e367ce",
+  "sha": "c1ab6dfe944803b982597f1f3ae6493aa9e367ce",
+  "target_sha_matches_default_branch": true,
+  "worktree_head_sha": "c1ab6dfe944803b982597f1f3ae6493aa9e367ce",
+  "assessment_type": "evidence_assessment",
+  "source_pr": null,
+  "carrier_pr": null,
+  "source_sha": null,
+  "failed_sha": null,
+  "source_council_run_id": 46274095755,
+  "source_council_run_attempt": 1,
+  "source_council_run": {
+    "id": 46274095755,
+    "name": "Repository Council",
+    "run_number": 36,
+    "run_attempt": 1,
+    "event": "workflow_dispatch",
+    "status": "completed",
+    "conclusion": "success",
+    "head_sha": "c1ab6dfe944803b982597f1f3ae6493aa9e367ce",
+    "html_url": "https://github.com/Jonathan-Harris1975/IRS/actions/runs/46274095755"
+  },
+  "assessed_at": "2026-11-29T14:47:00Z",
+  "disposition": "READY_FOR_COUNCIL_ACCEPTANCE",
+  "dispositions": ["READY_FOR_COUNCIL_ACCEPTANCE", "HUMAN_HOLD", "NOT_READY"],
+  "ci": {
+    "workflow": "Production verification",
+    "run_id": 46219134223,
+    "run_number": 848,
+    "run_attempt": 1,
+    "event": "push",
+    "head_sha": "c1ab6dfe944803b982597f1f3ae6493aa9e367ce",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/Jonathan-Harris1975/IRS/actions/runs/46219134223",
+    "jobs": [
+      {"name": "Deterministic repository verification", "conclusion": "success"},
+      {"name": "Live redirect target audit", "conclusion": "success"},
+      {"name": "Release gate (exact SHA)", "conclusion": "success"},
+      {"name": "ci-gate", "conclusion": "success"},
+      {"name": "Autonomous repair marker gate", "conclusion": "skipped"},
+      {"name": "Notify central operations on CI failure", "conclusion": "skipped"}
+    ],
+    "local_verify": "npm run verify green (scan:secrets, lint, check, node --test; 79/79 tests pass)"
+  },
+  "security": {
+    "codeql": {
+      "workflow": "CodeQL",
+      "run_id": 46219134246,
+      "run_number": 847,
+      "event": "push",
+      "head_sha": "c1ab6dfe944803b982597f1f3ae6493aa9e367ce",
+      "conclusion": "success",
+      "html_url": "https://github.com/Jonathan-Harris1975/IRS/actions/runs/46219134246",
+      "jobs": [
+        {"name": "Analyze (actions)", "conclusion": "success"},
+        {"name": "Analyze (javascript-typescript)", "conclusion": "success"},
+        {"name": "Analyze (python)", "conclusion": "success"},
+        {"name": "CodeQL security alert gate", "conclusion": "success"}
+      ]
+    },
+    "trivy_gitleaks_actionlint": {
+      "workflow": "Security and repository quality",
+      "run_id": 46219134166,
+      "run_number": 753,
+      "event": "push",
+      "head_sha": "c1ab6dfe944803b982597f1f3ae6493aa9e367ce",
+      "conclusion": "success",
+      "html_url": "https://github.com/Jonathan-Harris1975/IRS/actions/runs/46219134166",
+      "jobs": [
+        {"name": "Trivy, Gitleaks and actionlint", "conclusion": "success"},
+        {"name": "Lychee link integrity", "conclusion": "success"},
+        {"name": "OpenSSF Scorecard", "conclusion": "success"}
+      ]
+    },
+    "findings_dismissed": false,
+    "allowlists_broadened": false
+  },
+  "dependency_automation": {
+    "socket_yml": "checked in; triggerPaths limited to package.json, package-lock.json, renovate.json, .github/dependabot.yml; githubApp enabled with dependencyOverviewEnabled, comments/check runs not disabled; issueRules.unresolvedRequire true",
+    "autofix_ci": "bound to pull requests only; runs repo-native npm run lint before submitting worktree fixes via autofix-ci/action with fail-fast false; mutates code only when a safe native fixer is exposed; no open PRs at this SHA so no mutation pending",
+    "renovate_json": "present; dependency updates follow repository dependency-management policy"
+  },
+  "repair_ledger": {
+    "autonomy_repair_requests_directory": false,
+    "repair_request_markers": false,
+    "open_prs": 0,
+    "stale_repair_carrier": false,
+    "duplicate_repair_pr": false,
+    "autonomy_human_hold_pr": false,
+    "unresolved_autonomy_repair_pr": false,
+    "kilo_invoked_for_plumbing_failure": false
+  },
+  "merge_evidence": {
+    "native_auto_merge_is_sole_routine_authority": true,
+    "exact_head_admission_enforced": true,
+    "active_ruleset": {
+      "name": "Native branch PR safety",
+      "id": 25557756,
+      "enforcement": "active",
+      "html_url": "https://github.com/Jonathan-Harris1975/IRS/rules/25557756",
+      "required_status_checks": [
+        "ci-gate",
+        "CodeQL security alert gate",
+        "Trivy, Gitleaks and actionlint",
+        "Lychee link integrity",
+        "Autonomous repair marker gate",
+        "Analyze (actions)",
+        "Analyze (javascript-typescript)",
+        "Analyze (python)",
+        "Trusted autonomy admission"
+      ],
+      "strict_required_status_checks_policy": true
+    },
+    "trusted_automation_runs_successful_at_sha": true
+  },
+  "deployment": {
+    "workflow": "IRS Cloudflare Pages deployment watch",
+    "run_id": 46219209908,
+    "run_number": 869,
+    "run_attempt": 1,
+    "event": "workflow_run",
+    "triggering_workflow": "Production verification",
+    "head_sha": "c1ab6dfe944803b982597f1f3ae6493aa9e367ce",
+    "conclusion": "success",
+    "html_url": "https://github.com/Jonathan-Harris1975/IRS/actions/runs/46219209908",
+    "production_deployment_watched": true,
+    "live_target_audit_ran": true
+  },
+  "dast": {
+    "workflow": "DAST penetration test (OWASP ZAP full active scan)",
+    "workflow_type": "workflow_dispatch only",
+    "environment": "Koyeb",
+    "run_at_target_sha": false,
+    "dast_enabled_readable": false,
+    "dast_enabled_read_error": "GitHub API 403: Resource not accessible by integration (repository/environment variables)",
+    "state": "DAST_DISABLED",
+    "note": "No ZAP run exists at this exact SHA and DAST_ENABLED could not be independently confirmed. Reported as DAST_DISABLED per council contract rather than inventing a pass."
+  },
+  "remaining_risks": [
+    "DAST not executed at this exact SHA; DAST_ENABLED not independently verifiable (403). Dispatch DAST against the authorised HTTPS target if DAST_ENABLED=true is intended.",
+    "Assessment token cannot read repository variables/secrets; R2, CF and Koyeb environment configuration not independently readable.",
+    "Ruleset Native branch PR safety has can_admins_bypass true and no required approvals; routine merges still route through native auto-merge with required status checks."
+  ],
+  "actions_taken_by_this_assessment": [
+    "none: evidence assessment only; no repair PR, code change, merge, or deployment"
+  ],
+  "blocker": null
+}
