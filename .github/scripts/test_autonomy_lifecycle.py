@@ -978,6 +978,50 @@ class RoutineDependencyAdmissionTests(unittest.TestCase):
         self.assertFalse(verified_routine_dependency_update(pr, paths, evidence.__getitem__, repo, "main"))
 
 
+
+class NativeAutoMergeTransientTests(unittest.TestCase):
+    def test_unstable_graphql_result_defers_without_claiming_enablement(self):
+        summary = {"number": 22, "node_id": "PR_node", "labels": [{"name": "autonomy:admitted"}]}
+        sha = "a" * 40
+        detail = {
+            "state": "open", "draft": False, "base": {"ref": native_auto_merge.DEFAULT_BRANCH},
+            "mergeable": True, "head": {"sha": sha}, "labels": summary["labels"],
+        }
+        with (
+            patch.object(native_auto_merge, "merge_request", return_value=None),
+            patch.object(native_auto_merge, "merge_method", return_value="SQUASH"),
+            patch.object(native_auto_merge, "admission_check", return_value=(True, True)),
+            patch.object(native_auto_merge, "request", side_effect=[
+                detail,
+                {"errors": [{"message": "Pull request is in unstable status"}]},
+            ]) as request,
+            patch("builtins.print") as log,
+        ):
+            native_auto_merge.reconcile(summary)
+        self.assertEqual(request.call_count, 2)
+        log.assert_called_once_with("Deferred native auto-merge for PR #22: GitHub reports an unstable status.")
+
+    def test_permission_error_is_not_hidden_even_if_unstable_error_is_also_present(self):
+        errors = [{"message": "Pull request is in unstable status"}, {"message": "Permission denied"}]
+        with (
+            patch.object(native_auto_merge, "merge_method", return_value="SQUASH"),
+            patch.object(native_auto_merge, "request", return_value={"errors": errors}),
+        ):
+            with self.assertRaisesRegex(RuntimeError, "Permission denied"):
+                native_auto_merge.enable("PR_node")
+
+    def test_enablement_requires_successful_github_response(self):
+        with (
+            patch.object(native_auto_merge, "merge_method", return_value="SQUASH"),
+            patch.object(native_auto_merge, "request", side_effect=[
+                {"data": {"enablePullRequestAutoMerge": {"pullRequest": {"number": 22}}}},
+                {"data": {"enablePullRequestAutoMerge": None}},
+            ]),
+        ):
+            self.assertTrue(native_auto_merge.enable("PR_node"))
+            with self.assertRaisesRegex(RuntimeError, "did not confirm"):
+                native_auto_merge.enable("PR_node")
+
 if __name__ == "__main__":
     unittest.main()
 
