@@ -158,6 +158,12 @@ def reconcile(pr_summary: dict[str, Any]) -> None:
     eligible = eligible_except_mergeability and bool(pr.get("mergeable"))
 
     if eligible:
+        # GitHub rejects enablePullRequestAutoMerge while the pull request is not
+        # in a clean state (for example "unstable" when a non-required check such
+        # as this job is still failing or pending). Preserve any existing request
+        # and retry on a later run instead of failing the whole reconciliation.
+        if pr.get("mergeable_state") != "clean":
+            return
         if active_request is None:
             enable(node_id)
             print(f"Enabled GitHub native auto-merge for admitted PR #{number} at {sha}.")

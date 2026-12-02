@@ -626,6 +626,60 @@ class NativeAutoMergeCurrentLabelTests(unittest.TestCase):
         enable.assert_not_called()
         disable.assert_not_called()
 
+    def test_unstable_mergeability_preserves_auto_merge_without_enabling(self):
+        # A non-required check (such as this native_merge job) can leave the PR
+        # "unstable" even when every required check is green. GitHub rejects
+        # enablePullRequestAutoMerge in that state, so the controller must defer
+        # instead of raising and failing the whole run.
+        summary = {
+            "number": 7,
+            "labels": [{"name": "autonomy:admitted"}],
+            "node_id": "PR_node_7",
+        }
+        detail = {
+            "state": "open",
+            "draft": False,
+            "base": {"ref": "main"},
+            "head": {"sha": "a" * 40},
+            "mergeable": True,
+            "mergeable_state": "unstable",
+            "labels": [{"name": "autonomy:admitted"}],
+        }
+        with (
+            patch.object(native_auto_merge, "merge_request", return_value=None),
+            patch.object(native_auto_merge, "request", return_value=detail),
+            patch.object(native_auto_merge, "admission_check", return_value=(True, True)),
+            patch.object(native_auto_merge, "enable") as enable,
+            patch.object(native_auto_merge, "disable") as disable,
+        ):
+            native_auto_merge.reconcile(summary)
+        enable.assert_not_called()
+        disable.assert_not_called()
+
+    def test_clean_mergeability_enables_auto_merge_for_admitted_pr(self):
+        summary = {
+            "number": 7,
+            "labels": [{"name": "autonomy:admitted"}],
+            "node_id": "PR_node_7",
+        }
+        detail = {
+            "state": "open",
+            "draft": False,
+            "base": {"ref": "main"},
+            "head": {"sha": "a" * 40},
+            "mergeable": True,
+            "mergeable_state": "clean",
+            "labels": [{"name": "autonomy:admitted"}],
+        }
+        with (
+            patch.object(native_auto_merge, "merge_request", return_value=None),
+            patch.object(native_auto_merge, "request", return_value=detail),
+            patch.object(native_auto_merge, "admission_check", return_value=(True, True)),
+            patch.object(native_auto_merge, "enable") as enable,
+        ):
+            native_auto_merge.reconcile(summary)
+        enable.assert_called_once_with("PR_node_7")
+
     def test_admission_evidence_from_another_pr_does_not_count(self):
         sha = "a" * 40
         statuses = [{
