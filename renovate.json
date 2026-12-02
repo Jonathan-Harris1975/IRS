@@ -3,9 +3,7 @@
   "extends": [
     "config:recommended"
   ],
-  "dependencyDashboard": {
-    "enabled": true
-  },
+  "dependencyDashboard": true,
   "timezone": "Europe/London",
   "schedule": [
     "after 5:00am and before 6:00am on saturday"
