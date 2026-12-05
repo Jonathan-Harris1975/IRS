@@ -150,7 +150,7 @@ def merge_refusal(exc: RuntimeError) -> str | None:
             error = errors[0]
             if (
                 isinstance(error, dict)
-                and error.get("type", "UNPROCESSABLE") == "UNPROCESSABLE"
+                and error.get("type") == "UNPROCESSABLE"
                 and error.get("path", ["enablePullRequestAutoMerge"]) == ["enablePullRequestAutoMerge"]
                 and str(error.get("message", "")).strip().rstrip(".").casefold() in valid_messages
             ):
