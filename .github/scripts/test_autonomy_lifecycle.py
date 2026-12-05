@@ -999,7 +999,7 @@ class NativeAutoMergeTransientTests(unittest.TestCase):
         ):
             native_auto_merge.reconcile(summary)
         self.assertEqual(request.call_count, 2)
-        log.assert_called_once_with("Deferred native auto-merge for PR #22: GitHub reports an unstable status.")
+        log.assert_called_once_with("Deferred native auto-merge for admitted PR #22; awaiting GitHub reconciliation.")
 
     def test_permission_error_is_not_hidden_even_if_unstable_error_is_also_present(self):
         errors = [{"message": "Pull request is in unstable status"}, {"message": "Permission denied"}]
@@ -1008,7 +1008,7 @@ class NativeAutoMergeTransientTests(unittest.TestCase):
             patch.object(native_auto_merge, "request", return_value={"errors": errors}),
         ):
             with self.assertRaisesRegex(RuntimeError, "Permission denied"):
-                native_auto_merge.enable("PR_node")
+                native_auto_merge.enable("PR_node", 22, "a" * 40)
 
     def test_enablement_requires_successful_github_response(self):
         with (
@@ -1018,9 +1018,9 @@ class NativeAutoMergeTransientTests(unittest.TestCase):
                 {"data": {"enablePullRequestAutoMerge": None}},
             ]),
         ):
-            self.assertTrue(native_auto_merge.enable("PR_node"))
+            self.assertEqual(native_auto_merge.enable("PR_node", 22, "a" * 40), "armed")
             with self.assertRaisesRegex(RuntimeError, "did not confirm"):
-                native_auto_merge.enable("PR_node")
+                native_auto_merge.enable("PR_node", 22, "a" * 40)
 
 if __name__ == "__main__":
     unittest.main()
