@@ -993,7 +993,7 @@ class NativeAutoMergeTransientTests(unittest.TestCase):
             patch.object(native_auto_merge, "admission_check", return_value=(True, True)),
             patch.object(native_auto_merge, "request", side_effect=[
                 detail,
-                {"errors": [{"message": "Pull request is in unstable status"}]},
+                {"errors": [{"type": "UNPROCESSABLE", "path": ["enablePullRequestAutoMerge"], "message": "Pull request is in unstable status"}]},
             ]) as request,
             patch("builtins.print") as log,
         ):
