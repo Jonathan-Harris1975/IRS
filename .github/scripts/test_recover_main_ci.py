@@ -271,6 +271,24 @@ class RecoverMainCITests(unittest.TestCase):
         self.assertFalse(recovery.recover())
         self.assertEqual(self.github.posts, [])
 
+    def test_irs_missing_pages_consumer_reemits_ci_under_a_claim_without_dispatching_pages(self):
+        repository = "Jonathan-Harris1975/IRS"
+        updated = (datetime.now(timezone.utc) - timedelta(seconds=600)).isoformat()
+        with patch.object(recovery, "REPO", repository), patch.dict(os.environ, {
+                "GITHUB_WORKFLOW_REF": repository + "/.github/workflows/trusted-automation.yml@refs/heads/main"}):
+            self.github.runs = {workflow: [run(workflow, updated_at=updated, head_repository={"full_name": repository})]
+                for workflow in recovery.REQUIRED_WORKFLOWS[repository]}
+            self.assertTrue(self.plan_and_dispatch())
+            self.assertEqual(self.last_claim["kind"], "deployment_chain")
+            self.assertEqual(self.last_claim["requested_workflows"], ["ci.yml"])
+            self.assertEqual(len(self.github.posts), 1)
+            self.assertEqual(self.github.posts[0][1], f"/repos/{repository}/actions/workflows/ci.yml/dispatches")
+            self.assertTrue(any("/pages-deployment-watch.yml/runs?" in path for _, path, _ in self.github.calls))
+            self.github.runs["pages-deployment-watch.yml"] = [run("pages-deployment-watch.yml", event="workflow_run",
+                head_repository={"full_name": repository}, conclusion="failure")]
+            self.assertFalse(recovery.recover())
+            self.assertEqual(len(self.github.posts), 1)
+
     def test_recorded_downstream_failure_pending_or_skip_is_not_retried(self):
         self.completed_inventory()
         workflow = recovery.DOWNSTREAM_WORKFLOWS[REPO]
