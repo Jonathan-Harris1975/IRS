@@ -69,8 +69,17 @@ test('the deployment watch window covers slow Pages builds without exceeding the
 });
 
 test('automatic deployment watch only trusts completed main runs from this repository', () => {
+  assert.match(workflow, /workflow_run\.conclusion == 'success'/);
   assert.match(workflow, /workflow_run\.head_branch == 'main'/);
   assert.match(workflow, /workflow_run\.head_repository\.full_name == github\.repository/);
+});
+
+test('recovered main CI follows the same guarded Pages verification path as a push', () => {
+  const condition = workflow.match(/jobs:\n  watch:\n    if:[\s\S]*?\n    runs-on:/)?.[0] || '';
+  assert.match(condition, /github\.event_name == 'workflow_run' && \(github\.event\.workflow_run\.event == 'push' \|\| github\.event\.workflow_run\.event == 'workflow_dispatch'\) &&/);
+  assert.match(condition, /github\.event\.workflow_run\.conclusion == 'success'/);
+  assert.match(condition, /github\.event\.workflow_run\.head_branch == 'main'/);
+  assert.match(condition, /github\.event\.workflow_run\.head_repository\.full_name == github\.repository/);
 });
 
 
