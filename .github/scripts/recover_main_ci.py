@@ -41,6 +41,7 @@ DOWNSTREAM_WORKFLOWS = {
     "Jonathan-Harris1975/AIMS-UI": "deployed-integration.yml",
     "Jonathan-Harris1975/HIVE": "koyeb-deployment-watch.yml",
     "Jonathan-Harris1975/HIVE-UI": "deployed-integration.yml",
+    "Jonathan-Harris1975/IRS": "pages-deployment-watch.yml",
     "Jonathan-Harris1975/MAST": "koyeb-deployment-watch.yml",
     "Jonathan-Harris1975/RAMS": "koyeb-deployment-watch.yml",
     "Jonathan-Harris1975/jonathan-harris-website": "deployed-integration.yml",
