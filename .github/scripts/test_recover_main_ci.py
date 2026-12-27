@@ -266,12 +266,48 @@ class RecoverMainCITests(unittest.TestCase):
                 recovery.recover()
         self.assertEqual(len(self.github.posts), 1)
 
+    def test_allowlisted_missing_verification_uses_one_exact_sha_claim(self):
+        for repository, workflow in recovery.DIRECT_VERIFICATION.items():
+            with self.subTest(repository=repository), patch.object(recovery, "REPO", repository), patch.dict(
+                    os.environ, {"GITHUB_WORKFLOW_REF": repository + "/.github/workflows/trusted-automation.yml@refs/heads/main"}):
+                self.github.calls.clear()
+                self.github.artifacts = []
+                self.completed_inventory()
+                self.github.runs = {name: [dict(row, head_repository={"full_name": repository}) for row in rows]
+                                    for name, rows in self.github.runs.items() if name in recovery.REQUIRED_WORKFLOWS[repository]}
+                self.assertTrue(self.plan_and_dispatch())
+                self.assertEqual(self.last_claim["kind"], "deployment_verification")
+                self.assertEqual(self.last_claim["requested_workflows"], [workflow])
+                self.assertEqual(len(self.github.posts), 1)
+                self.assertTrue(self.github.posts[0][1].endswith("/" + workflow + "/dispatches"))
+                self.assertEqual(self.github.posts[0][2], {"ref": "main", "inputs": {"expected_deployment_sha": SHA}})
+                with patch.object(recovery, "download_receipt", return_value=self.last_claim):
+                    with self.assertRaisesRegex(recovery.RecoveryHold, "attempt receipt exists"):
+                        recovery.recover()
+                self.assertEqual(len(self.github.posts), 1)
+
+    def test_direct_verification_requires_successful_ci_and_absent_consumer(self):
+        repository = "Jonathan-Harris1975/HIVE-UI"
+        workflow = recovery.DIRECT_VERIFICATION[repository]
+        with patch.object(recovery, "REPO", repository), patch.dict(os.environ, {
+                "GITHUB_WORKFLOW_REF": repository + "/.github/workflows/trusted-automation.yml@refs/heads/main"}):
+            self.completed_inventory()
+            for rows in self.github.runs.values():
+                rows[0]["head_repository"] = {"full_name": repository}
+            self.github.runs["ci.yml"][0]["conclusion"] = "failure"
+            self.assertFalse(recovery.recover())
+            self.github.runs["ci.yml"][0]["conclusion"] = "success"
+            self.github.runs[workflow] = [run(workflow, head_repository={"full_name": repository},
+                                               conclusion="failure", event="workflow_run")]
+            self.assertFalse(recovery.recover())
+            self.assertEqual(self.github.posts, [])
+
     def test_recent_native_ci_waits_for_its_normal_consumer(self):
         self.completed_inventory(recent=True)
         self.assertFalse(recovery.recover())
         self.assertEqual(self.github.posts, [])
 
-    def test_irs_missing_pages_consumer_reemits_ci_under_a_claim_without_dispatching_pages(self):
+    def test_irs_missing_pages_consumer_dispatches_exact_verification_under_a_claim(self):
         repository = "Jonathan-Harris1975/IRS"
         updated = (datetime.now(timezone.utc) - timedelta(seconds=600)).isoformat()
         with patch.object(recovery, "REPO", repository), patch.dict(os.environ, {
@@ -279,10 +315,10 @@ class RecoverMainCITests(unittest.TestCase):
             self.github.runs = {workflow: [run(workflow, updated_at=updated, head_repository={"full_name": repository})]
                 for workflow in recovery.REQUIRED_WORKFLOWS[repository]}
             self.assertTrue(self.plan_and_dispatch())
-            self.assertEqual(self.last_claim["kind"], "deployment_chain")
-            self.assertEqual(self.last_claim["requested_workflows"], ["ci.yml"])
+            self.assertEqual(self.last_claim["kind"], "deployment_verification")
+            self.assertEqual(self.last_claim["requested_workflows"], ["pages-deployment-watch.yml"])
             self.assertEqual(len(self.github.posts), 1)
-            self.assertEqual(self.github.posts[0][1], f"/repos/{repository}/actions/workflows/ci.yml/dispatches")
+            self.assertEqual(self.github.posts[0][1], f"/repos/{repository}/actions/workflows/pages-deployment-watch.yml/dispatches")
             self.assertTrue(any("/pages-deployment-watch.yml/runs?" in path for _, path, _ in self.github.calls))
             self.github.runs["pages-deployment-watch.yml"] = [run("pages-deployment-watch.yml", event="workflow_run",
                 head_repository={"full_name": repository}, conclusion="failure")]
@@ -329,3 +365,4 @@ class RecoverMainCITests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
