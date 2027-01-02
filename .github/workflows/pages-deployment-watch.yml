@@ -33,7 +33,6 @@ jobs:
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.expected_deployment_sha != '' }}
         env:
           EXPECTED_RECOVERY_SHA: ${{ inputs.expected_deployment_sha }}
-          SELECTED_MAIN_SHA: ${{ github.sha }}
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
